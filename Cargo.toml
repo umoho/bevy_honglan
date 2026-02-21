@@ -5,3 +5,7 @@ edition = "2024"
 
 [dependencies]
 bevy = { version = "0.18.0", features = ["debug"] }
+
+[features]
+default = ["material2d"]
+material2d = []

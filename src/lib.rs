@@ -1,10 +1,16 @@
-// #![allow(unused)]
-use bevy::{camera::RenderTarget, prelude::*};
+use bevy::{
+    camera::RenderTarget, prelude::*, render::render_resource::TextureFormat, window::PrimaryWindow,
+};
+
+pub mod material2d;
 
 pub struct HonalanPlugin;
 
 impl Plugin for HonalanPlugin {
     fn build(&self, app: &mut App) {
+        #[cfg(feature = "material2d")]
+        app.add_plugins(material2d::AnaglyphCompositorPlugin);
+
         app.add_observer(on_binocular_add)
             .add_observer(on_binocular_remove)
             .add_systems(Update, sync_stereoscopic_offset);
@@ -39,6 +45,7 @@ struct BinocularLeftEye;
 struct BinocularBuffers {
     left_texture: Handle<Image>,
     right_texture: Handle<Image>,
+    #[allow(unused)]
     right_eye: Entity,
 }
 
@@ -47,6 +54,7 @@ fn on_binocular_add(
     mut commands: Commands,
     left_eyes: Query<&Projection, With<Camera3d>>,
     mut images: ResMut<Assets<Image>>,
+    primary_window: Single<&Window, With<PrimaryWindow>>,
 ) {
     let Ok(projection) = left_eyes.get(binocular_add.entity) else {
         error!(
@@ -57,10 +65,12 @@ fn on_binocular_add(
         return;
     };
 
-    use bevy::render::render_resource::TextureFormat;
-    let (width, height) = (1920, 1080); // TODO: 从世界中读取
-    let target_texture =
-        Image::new_target_texture(width, height, TextureFormat::Bgra8UnormSrgb, None);
+    let target_texture = Image::new_target_texture(
+        primary_window.physical_width(),
+        primary_window.physical_height(),
+        TextureFormat::Rgba8UnormSrgb,
+        None,
+    );
     let left_texture = images.add(target_texture.clone());
     let right_texture = images.add(target_texture);
 
