@@ -22,6 +22,6 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         -0.072, -0.113, 1.226
     );
 
-    let color = (m_l * left_color) + (m_r * right_color);
+    let color = (transpose(m_l) * left_color) + (transpose(m_r) * right_color);
     return vec4<f32>(color, 1.0);
 }
